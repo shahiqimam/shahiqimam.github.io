@@ -6,17 +6,17 @@ Two ways in, one content source:
 
 | Route | What it is |
 | --- | --- |
-| `/` | Professional home: pre-rendered HTML, works without JavaScript |
-| `/experience/`, `/projects/`, `/skills/`, `/credentials/`, `/resume/` | Professional pages |
+| `/` | The pixel-art world (home page) |
+| `/resume/`, `/experience/`, `/projects/`, `/skills/`, `/credentials/` | Professional pages (pre-rendered HTML, work without JavaScript); “Professional view” in the world links to `/resume/` |
 | `/projects/<id>/` | One page per project (shareable deep link) |
-| `/world/` | The pixel-art side-scroller ("Explore my world") |
-| `/world/#project=<id>` | Opens the world at a project |
+| `/#project=<id>` | Opens the world at a project |
+| `/world/` | Old address of the world; redirects to `/` |
 
 In the world, the **World map** button in the top bar (or the `M` key) opens a map of all zones with fast travel. It is built in `src/map.ts`, with one pixel icon per zone id in `ICONS`; a new zone just needs an icon and a subtitle there.
 
 ## Stack
 
-Vite + TypeScript, no runtime framework. A small Vite plugin in `vite.config.ts` renders the professional pages to static HTML at build time from `src/pro/render.ts`, and also writes `sitemap.xml` and `robots.txt`. The game lives in `world/index.html` + `src/world.ts`.
+Vite + TypeScript, no runtime framework. A small Vite plugin in `vite.config.ts` renders the professional pages to static HTML at build time from `src/pro/render.ts`, and also writes `sitemap.xml` and `robots.txt`. The game lives in `index.html` + `src/world.ts`.
 
 ```bash
 npm install

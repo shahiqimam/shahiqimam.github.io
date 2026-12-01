@@ -3,17 +3,35 @@ import { test, expect } from '@playwright/test';
 const isMobile = (name: string) => name === 'mobile';
 
 test.describe('professional pages', () => {
-  test('home works without JavaScript and offers both entry points', async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
+  test('home is the game, with a no-JS fallback linking the professional pages', async ({ page, browser }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Shahiq Imam/);
+    await expect(page.locator('#hud-map button')).toHaveCount(9);
+    await expect(page.locator('a.btn-quick')).toHaveAttribute('href', '/resume/');
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const nojs = await ctx.newPage();
+    await nojs.goto('/');
+    await expect(nojs.getByRole('link', { name: 'Résumé', exact: true })).toHaveAttribute('href', '/resume/');
+    await expect(nojs.getByRole('link', { name: 'Projects', exact: true })).toBeVisible();
+    await ctx.close();
+  });
+
+  test('professional pages work without JavaScript', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/resume/');
     await expect(page.getByRole('heading', { level: 1, name: 'Shahiq Imam' })).toBeVisible();
     await expect(page.getByText('Full-Stack Engineer · Cybersecurity & GRC').first()).toBeVisible();
-    await expect(page.locator('a.entry-world')).toHaveAttribute('href', '/world/');
-    await expect(page.getByRole('navigation', { name: 'Professional sections' }).getByRole('link', { name: 'Projects' })).toBeVisible();
-    await expect(page.locator('#contact')).toContainText('shahiqimam@gmail.com');
+    await expect(page.locator('.resume')).toContainText('shahiqimam@gmail.com');
+    await page.goto('/projects/');
+    await expect(page.locator('#project-grid .pcard').first()).toBeVisible();
     await ctx.close();
+  });
+
+  test('old /world/ links redirect to the game, keeping the project hash', async ({ page }) => {
+    await page.goto('/world/#project=releaseboard');
+    await expect(page).toHaveURL(/\/#project=releaseboard$/);
+    await expect(page.locator('#project-dialog')).toBeVisible({ timeout: 8000 });
   });
 
   test('every page in the sitemap loads with a title, h1 and canonical URL', async ({ page, request }) => {
@@ -23,10 +41,8 @@ test.describe('professional pages', () => {
     for (const p of paths) {
       const res = await page.goto(p);
       expect(res?.status(), p).toBe(200);
-      await expect(page.locator('h1').first(), p).toBeVisible();
-      if (p !== '/world/') {
-        await expect(page.locator('link[rel=canonical]'), p).toHaveAttribute('href', `https://shahiqimam.github.io${p}`);
-      }
+      if (p !== '/') await expect(page.locator('h1').first(), p).toBeVisible();
+      await expect(page.locator('link[rel=canonical]'), p).toHaveAttribute('href', `https://shahiqimam.github.io${p}`);
     }
   });
 
@@ -62,13 +78,13 @@ test.describe('professional pages', () => {
 
   test('skip link is the first focusable element', async ({ page }, info) => {
     test.skip(isMobile(info.project.name), 'keyboard test');
-    await page.goto('/');
+    await page.goto('/projects/');
     await page.keyboard.press('Tab');
     await expect(page.locator('.skip')).toBeFocused();
   });
 
   test('no horizontal overflow on key pages', async ({ page }) => {
-    for (const p of ['/', '/projects/', '/skills/', '/experience/', '/projects/complai/', '/resume/']) {
+    for (const p of ['/projects/', '/skills/', '/experience/', '/projects/complai/', '/resume/']) {
       await page.goto(p);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, p).toBeLessThanOrEqual(0);
@@ -78,7 +94,7 @@ test.describe('professional pages', () => {
 
 test.describe('pixel world', () => {
   test('loads, has a zone map and keyboard travel', async ({ page }, info) => {
-    await page.goto('/world/');
+    await page.goto('/');
     await expect(page.locator('#hud-map button')).toHaveCount(9);
     await expect(page.locator('#zone-label')).toHaveText('Boot');
     if (!isMobile(info.project.name)) {
@@ -91,7 +107,7 @@ test.describe('pixel world', () => {
   });
 
   test('project dialog opens, links to the full page and closes with Escape', async ({ page }) => {
-    await page.goto('/world/');
+    await page.goto('/');
     await page.locator('#hud-map button').nth(5).click();
     await page.waitForTimeout(800);
     await page.locator('#world [data-project="authforge"]').click();
@@ -103,20 +119,20 @@ test.describe('pixel world', () => {
   });
 
   test('deep link opens a project in the world', async ({ page }) => {
-    await page.goto('/world/#project=releaseboard');
+    await page.goto('/#project=releaseboard');
     await expect(page.locator('#project-dialog')).toBeVisible({ timeout: 8000 });
     await expect(page.locator('#pd-title')).toContainText('ReleaseBoard');
   });
 
   test('links back to the professional view', async ({ page }) => {
-    await page.goto('/world/');
-    await expect(page.getByRole('link', { name: 'Professional view' }).first()).toHaveAttribute('href', '/');
+    await page.goto('/');
+    await expect(page.locator('a.btn-quick')).toHaveAttribute('href', '/resume/');
   });
 });
 
 test.describe('world map', () => {
   test('opens from the HUD, marks where you are, and fast-travels', async ({ page }) => {
-    await page.goto('/world/');
+    await page.goto('/');
     await page.getByRole('button', { name: /World map/ }).click();
     const map = page.getByRole('dialog', { name: 'World map' });
     await expect(map).toBeVisible();
@@ -130,7 +146,7 @@ test.describe('world map', () => {
 
   test('works from the keyboard: M opens, arrows move, Enter travels, Esc closes', async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'keyboard test');
-    await page.goto('/world/');
+    await page.goto('/');
     await page.keyboard.press('m');
     const map = page.getByRole('dialog', { name: 'World map' });
     await expect(map).toBeVisible();

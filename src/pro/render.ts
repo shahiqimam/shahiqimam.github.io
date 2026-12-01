@@ -5,7 +5,6 @@ import {
   domainLabel, classificationOf, statusLabel, type Project,
 } from '../content';
 import { esc } from '../util';
-import { FRAMES, pixelSvg } from '../sprite';
 
 export type Assets = { css: string[]; js: string[] };
 export type Page = {
@@ -87,107 +86,12 @@ function evidenceFor(skill: string) {
 
 // ───────────── pages ─────────────
 
-function homePage(): Page {
-  const featured = featuredIds.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
-  const sprite = pixelSvg(FRAMES.idle, undefined, 'hero-sprite');
-  const name = profile.name.toUpperCase().split(' ');
-  const now = [
-    { k: 'Work', v: `${experience[0].role} at ${experience[0].org} (${experience[0].when})` },
-    { k: 'Degree', v: `${education[0].detail}, ${education[0].school} · ${education[0].when}` },
-    { k: 'Certification', v: `${certifications.inProgress[0].name}: ${certifications.inProgress[0].detail}` },
-  ];
-  return {
-    path: '/',
-    title: `${profile.name} · ${profile.headline}`,
-    description: `${profile.name}: ${profile.headline}. ${profile.valueProp}`,
-    jsonld: {
-      '@context': 'https://schema.org',
-      '@type': 'ProfilePage',
-      url: SITE + '/',
-      mainEntity: {
-        '@type': 'Person',
-        name: profile.name,
-        jobTitle: profile.title,
-        url: SITE + '/',
-        email: 'mailto:' + profile.email,
-        sameAs: [profile.github, profile.linkedin],
-        worksFor: { '@type': 'Organization', name: experience[0].org },
-        address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' },
-        knowsAbout: ['TypeScript', 'NestJS', 'Next.js', 'PostgreSQL', 'Docker', 'Cybersecurity', 'GRC', 'ISO 27001'],
-      },
-    },
-    body: `
-    <section class="hero" aria-labelledby="hero-h">
-      <div class="hero-scene" aria-hidden="true"><div class="hero-sun"></div><div class="hero-hills"></div><div class="hero-ground"></div>${sprite}</div>
-      <div class="hero-text">
-        <p class="prompt"><span>$</span> whoami</p>
-        <h1 id="hero-h" class="pixel-title" aria-label="${esc(profile.name)}"><span class="t1">${name[0]}</span> <span class="t2">${name[1]}</span></h1>
-        <p class="headline">${esc(profile.headline)}</p>
-        <p class="lede">${esc(profile.valueProp)}</p>
-        <p class="meta">${esc(profile.location)} · <a href="mailto:${profile.email}">${esc(profile.email)}</a></p>
-      </div>
-    </section>
-
-    <section class="entries" aria-label="Choose how to explore">
-      <a class="entry entry-world" href="/world/">
-        <span class="entry-kicker">Interactive</span>
-        <span class="entry-h">▶ Explore my world</span>
-        <span class="entry-p">A pixel-art side-scroller through 8 zones: experience, skills, projects, security and DevOps.</span>
-        <span class="entry-hint">Scroll, swipe, or use ← → keys. Jump between zones from the map at the top.</span>
-      </a>
-      <div class="entry entry-pro">
-        <span class="entry-kicker">Professional view</span>
-        <span class="entry-h">Read it as a portfolio</span>
-        <span class="entry-p">Everything in the world, as plain pages that are quick to scan and easy to share.</span>
-        <nav class="entry-links" aria-label="Professional sections">
-          <a href="/experience/">Experience</a><a href="/projects/">Projects</a><a href="/skills/">Skills</a><a href="/credentials/">Credentials</a><a href="/resume/">Résumé</a><a href="#contact">Contact</a>
-        </nav>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="now-h">
-      <h2 id="now-h" class="sec-h">Right now</h2>
-      <dl class="now">${now.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${esc(n.v)}</dd></div>`).join('')}</dl>
-    </section>
-
-    <section class="block" aria-labelledby="feat-h">
-      <div class="sec-row"><h2 id="feat-h" class="sec-h">Featured work</h2><a class="more" href="/projects/">All ${projects.length} projects →</a></div>
-      <div class="grid">${featured.map((p) => projectCard(p)).join('')}</div>
-    </section>
-
-    <section class="block" aria-labelledby="exp-h">
-      <div class="sec-row"><h2 id="exp-h" class="sec-h">Experience</h2><a class="more" href="/experience/">Full timeline →</a></div>
-      <ol class="timeline">${experience.slice(0, 3).map(jobItem).join('')}</ol>
-    </section>
-
-    <section class="block" aria-labelledby="sk-h">
-      <div class="sec-row"><h2 id="sk-h" class="sec-h">Skills</h2><a class="more" href="/skills/">Skills with evidence →</a></div>
-      <dl class="skill-groups">${skills.map((g) => `<div><dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd></div>`).join('')}</dl>
-    </section>
-
-    ${contactBlock()}`,
-  };
-}
-
-function contactBlock() {
-  return `<section class="block contact" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h" class="sec-h">Contact</h2>
-    <p>I'm open to full-stack, security-focused and DevOps roles. Email is the fastest way to reach me.</p>
-    <p class="btns">
-      <a class="btn btn-primary" href="mailto:${profile.email}">${esc(profile.email)}</a>
-      ${ext(profile.linkedin, 'LinkedIn', 'btn')}
-      ${ext(profile.github, 'GitHub', 'btn')}
-      <a class="btn" href="/resume/">Résumé</a>
-    </p>
-  </section>`;
-}
-
 function experiencePage(): Page {
   return {
     path: '/experience/', nav: 'experience',
     title: `Experience · ${profile.name}`,
     description: `Work history of ${profile.name}: ${experience.map((j) => `${j.role} at ${j.org}`).slice(0, 3).join('; ')}.`,
-    body: `<header class="page-h"><p class="crumbs"><a href="/">Home</a> / Experience</p><h1>Experience</h1>
+    body: `<header class="page-h"><p class="crumbs"><a href="/">World</a> / Experience</p><h1>Experience</h1>
       <p class="lede">From hardware and customer service to design, software, enterprise engineering and security, newest first.</p></header>
       <ol class="timeline">${experience.map(jobItem).join('')}</ol>
       <p class="aside">Want the one-page version? <a href="/resume/">Read the résumé</a> or <a href="${profile.resume}" download>download the PDF</a>.</p>`,
@@ -202,7 +106,7 @@ function projectsPage(): Page {
     path: '/projects/', nav: 'projects',
     title: `Projects · ${profile.name}`,
     description: `${projects.length} projects by ${profile.name} across full-stack, security & GRC, and DevOps.`,
-    body: `<header class="page-h"><p class="crumbs"><a href="/">Home</a> / Projects</p><h1>Projects</h1>
+    body: `<header class="page-h"><p class="crumbs"><a href="/">World</a> / Projects</p><h1>Projects</h1>
       <p class="lede">${projects.length} projects. Featured ones come first. Images marked “Design mockup” illustrate the interface; they are not captures of the running app.</p></header>
       <form class="filters" id="filters" aria-label="Filter projects" hidden>
         <fieldset><legend>Area</legend>
@@ -240,7 +144,7 @@ function projectPage(p: Project, i: number, list: Project[]): Page {
     title: `${p.name} · ${profile.name}`,
     description: `${p.name}: ${p.tagline} Built with ${p.stack.slice(0, 4).join(', ')}.`,
     body: `<article class="project" style="--c:${p.color}">
-      <header class="page-h"><p class="crumbs"><a href="/">Home</a> / <a href="/projects/">Projects</a> / ${esc(p.name)}</p>
+      <header class="page-h"><p class="crumbs"><a href="/">World</a> / <a href="/projects/">Projects</a> / ${esc(p.name)}</p>
         <h1>${esc(p.name)}</h1>
         <p class="lede">${esc(p.tagline)}</p>
         <p class="tags">${projectBadges(p)}</p>
@@ -252,7 +156,7 @@ function projectPage(p: Project, i: number, list: Project[]): Page {
         <aside>
           <h2>Stack</h2><ul class="chips">${p.stack.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
           ${p.status === 'private' ? `<p class="note">${p.note ? esc(p.note) + ' ' : 'The source code is private. '}Happy to walk through the architecture in an interview.</p>` : ''}
-          <p><a href="/world/#project=${p.id}">See it in the pixel world →</a></p>
+          <p><a href="/#project=${p.id}">See it in the pixel world →</a></p>
         </aside>
       </div>
       ${cs}
@@ -280,7 +184,7 @@ function skillsPage(): Page {
     path: '/skills/', nav: 'skills',
     title: `Skills · ${profile.name}`,
     description: `Technical skills of ${profile.name}, each linked to the projects and roles where it was used.`,
-    body: `<header class="page-h"><p class="crumbs"><a href="/">Home</a> / Skills</p><h1>Skills</h1>
+    body: `<header class="page-h"><p class="crumbs"><a href="/">World</a> / Skills</p><h1>Skills</h1>
       <p class="lede">Each skill links to where I've used it. “Used at work” means it appears in my role descriptions; project links point to the repository write-ups. No made-up proficiency percentages.</p></header>
       ${rows.join('')}`,
   };
@@ -291,7 +195,7 @@ function credentialsPage(): Page {
     path: '/credentials/', nav: 'credentials',
     title: `Education & credentials · ${profile.name}`,
     description: `Education, certifications in progress and completed courses of ${profile.name}.`,
-    body: `<header class="page-h"><p class="crumbs"><a href="/">Home</a> / Credentials</p><h1>Education & credentials</h1>
+    body: `<header class="page-h"><p class="crumbs"><a href="/">World</a> / Credentials</p><h1>Education & credentials</h1>
       <p class="lede">Grouped by type, so nothing in progress reads as earned.</p></header>
       <section class="block"><h2 class="sec-h">Education</h2>
         <ul class="cred-list">${education.map((e) => `<li><div><b>${esc(e.school)}</b><span>${esc(e.detail)}${e.when ? ` · ${esc(e.when)}` : ''}</span></div>${badge(e.status, e.status === 'In progress' ? 'tag-wip' : e.status === 'Completed' ? 'tag-ok' : '')}</li>`).join('')}</ul>
@@ -314,7 +218,8 @@ function resumePage(): Page {
     path: '/resume/', nav: 'resume',
     title: `Résumé · ${profile.name}`,
     description: `One-page résumé of ${profile.name}, ${profile.headline}.`,
-    body: `<div class="resume-bar no-print"><a class="btn btn-primary" href="${profile.resume}" download>Download PDF</a><button class="btn" type="button" data-print>Print this page</button></div>
+    body: `<div class="resume-bar no-print"><a class="btn btn-primary" href="${profile.resume}" download>Download PDF</a><button class="btn" type="button" data-print>Print this page</button>
+      <a class="btn" href="mailto:${profile.email}">Email me</a>${ext(profile.linkedin, 'LinkedIn', 'btn')}${ext(profile.github, 'GitHub', 'btn')}</div>
     <article class="resume">
       <header><h1>${esc(profile.name)}</h1><p class="r-title">${esc(profile.headline)}</p>
         <p class="r-meta">${esc(profile.location)} · <a href="mailto:${profile.email}">${esc(profile.email)}</a> · <a href="${profile.linkedin}">linkedin.com/in/shahiqimam</a> · <a href="${profile.github}">github.com/shahiqimam</a> · <a href="${SITE}/">shahiqimam.github.io</a></p></header>
@@ -338,14 +243,14 @@ function notFoundPage(): Page {
     title: `Page not found · ${profile.name}`,
     description: 'This page does not exist.',
     body: `<header class="page-h"><h1>404: off the map</h1><p class="lede">That page doesn't exist. Try one of these instead.</p></header>
-      <p class="btns"><a class="btn btn-primary" href="/">Home</a><a class="btn" href="/projects/">Projects</a><a class="btn" href="/world/">▶ Explore my world</a></p>`,
+      <p class="btns"><a class="btn btn-primary" href="/">▶ Back to the world</a><a class="btn" href="/projects/">Projects</a><a class="btn" href="/resume/">Résumé</a></p>`,
   };
 }
 
 export function allPages(): Page[] {
   const list = [...featuredIds.map((id) => projects.find((p) => p.id === id)!), ...projects.filter((p) => !featuredIds.includes(p.id))];
   return [
-    homePage(), experiencePage(), projectsPage(), skillsPage(), credentialsPage(), resumePage(), notFoundPage(),
+    experiencePage(), projectsPage(), skillsPage(), credentialsPage(), resumePage(), notFoundPage(),
     ...list.map((p, i) => projectPage(p, i, list)),
   ];
 }
@@ -402,14 +307,14 @@ ${page.jsonld ? `<script type="application/ld+json">${JSON.stringify(page.jsonld
   <nav class="site-nav" aria-label="Main">
     ${NAV.map(([k, href, label]) => `<a href="${href}"${page.nav === k ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>
-  <a class="btn btn-world" href="/world/">▶ Explore</a>
+  <a class="btn btn-world" href="/">▶ Explore the world</a>
 </header>
 <main id="main">
 ${page.body}
 </main>
 <footer class="site-f">
   <p><b>${esc(profile.name)}</b> · ${esc(profile.headline)}</p>
-  <p><a href="mailto:${profile.email}">${esc(profile.email)}</a> · ${ext(profile.linkedin, 'LinkedIn')} · ${ext(profile.github, 'GitHub')} · <a href="/world/">Explore my world</a></p>
+  <p><a href="mailto:${profile.email}">${esc(profile.email)}</a> · ${ext(profile.linkedin, 'LinkedIn')} · ${ext(profile.github, 'GitHub')} · <a href="/">Explore my world</a></p>
   <p class="small">Hand-built with Vite + TypeScript. ${ext('https://github.com/shahiqimam/shahiqimam.github.io', 'Source')}</p>
 </footer>
 ${assets.js.map((j) => `<script type="module" src="${j}"></script>`).join('\n')}

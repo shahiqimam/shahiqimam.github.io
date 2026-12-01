@@ -41,7 +41,7 @@ dialog.addEventListener('click', (e) => {
 const world = initWorld(openProject);
 initMap(world);
 
-// Deep link: /world/#project=<id> scrolls to that project and opens it
+// Deep link: /#project=<id> scrolls to that project and opens it
 function openFromHash() {
   const m = location.hash.match(/^#project=([\w-]+)$/);
   if (m && world.goToProject(m[1])) openProject(m[1]);

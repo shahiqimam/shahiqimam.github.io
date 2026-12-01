@@ -23,7 +23,7 @@ function bootZone() {
       <ul class="boot-focus">${profile.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
       <p class="boot-stack">${profile.stackLine.map(esc).join(' · ')}</p>
       <p class="boot-cta"><span class="blink">▶</span> Scroll to start
-        <span class="boot-or">or <a href="/">switch to the professional view</a></span></p>
+        <span class="boot-or">or <a href="/resume/">switch to the professional view</a></span></p>
     </div>
     <div class="tree-cluster" aria-hidden="true">${treeSvg()}${treeSvg()}</div>
   </section>`;
@@ -214,7 +214,7 @@ function contactZone() {
         <a class="btn" href="${profile.github}" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="${profile.resume}" download>Résumé PDF</a>
       </div>
-      <p class="replay"><button type="button" class="linkish" id="replay">↺ Play again</button> · <a href="/">Professional view</a></p>
+      <p class="replay"><button type="button" class="linkish" id="replay">↺ Play again</button> · <a href="/resume/">Professional view</a></p>
     </article>
   </section>`;
 }

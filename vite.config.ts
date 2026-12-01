@@ -14,8 +14,14 @@ function proPages(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = (req.url ?? '/').split('?')[0].split('#')[0];
-        const isPage = url === '/' || url.endsWith('/') || url === '/404.html' || !url.split('/').pop()!.includes('.');
-        if (!isPage || url.startsWith('/world') || url.startsWith('/@') || url.startsWith('/src/')) return next();
+        const isPage = url.endsWith('/') || url === '/404.html' || !url.split('/').pop()!.includes('.');
+        // '/' is the game (index.html), served by Vite itself
+        if (url === '/' || !isPage || url.startsWith('/@') || url.startsWith('/src/')) return next();
+        if (url === '/world' || url === '/world/') {
+          res.statusCode = 302;
+          res.setHeader('Location', '/');
+          return res.end();
+        }
         try {
           const mod = (await server.ssrLoadModule('/src/pro/render.ts')) as typeof import('./src/pro/render');
           const page = mod.findPage(url) ?? mod.findPage('/404.html')!;
@@ -42,7 +48,13 @@ function proPages(): Plugin {
       for (const page of pages) {
         this.emitFile({ type: 'asset', fileName: outFile(page), source: renderPage(page, { css, js }) });
       }
-      const urls = [...pages.filter((p) => !p.noindex).map((p) => p.path), '/world/'];
+      const urls = ['/', ...pages.filter((p) => !p.noindex).map((p) => p.path)];
+      // the game used to live at /world/: keep old links working (hash included)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'world/index.html',
+        source: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${profile.site}/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"><script>location.replace('/' + location.hash)</script></head><body><p>The world moved to <a href="/">the home page</a>.</p></body></html>`,
+      });
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
@@ -62,7 +74,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        world: resolve(__dirname, 'world/index.html'),
+        index: resolve(__dirname, 'index.html'),
         pro: resolve(__dirname, 'src/pro/client.ts'),
       },
     },

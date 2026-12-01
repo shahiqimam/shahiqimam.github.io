@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Automated WCAG 2.x A/AA checks. This catches common issues (contrast, names,
 // landmarks, headings); it is not a substitute for manual screen-reader testing.
-const pages = ['/', '/experience/', '/projects/', '/projects/authforge/', '/skills/', '/credentials/', '/resume/', '/world/'];
+const pages = ['/experience/', '/projects/', '/projects/authforge/', '/skills/', '/credentials/', '/resume/', '/'];
 
 for (const path of pages) {
   test(`axe: ${path}`, async ({ page }, info) => {
@@ -19,7 +19,7 @@ for (const path of pages) {
 
 test('axe: world map open', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'run once');
-  await page.goto('/world/');
+  await page.goto('/');
   await page.locator('#map-open').click();
   await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page }).include('#world-map').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
