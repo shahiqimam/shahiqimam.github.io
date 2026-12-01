@@ -495,3 +495,67 @@ button { font: inherit; }
   .quick { padding: 0; }
   .q-proj { box-shadow: none; break-inside: avoid; }
 }
+
+/* ───────────── world map ───────────── */
+.hud-zone-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 26px; padding: 3px 9px; cursor: pointer;
+  background: transparent; color: var(--gold);
+  border: 2px solid rgba(255, 207, 63, .55);
+}
+.hud-zone-btn:hover { background: rgba(255, 207, 63, .14); border-color: var(--gold); }
+.map-ico {
+  width: 14px; height: 12px; border: 2px solid var(--gold); flex: none;
+  background: linear-gradient(90deg, transparent 4px, var(--gold) 4px 6px, transparent 6px) , linear-gradient(transparent 3px, var(--gold) 3px 5px, transparent 5px);
+}
+
+.wmap {
+  width: min(1040px, 96vw); max-height: 92svh; padding: 0;
+  border: 4px solid #000; background: #182033; color: var(--paper);
+  box-shadow: 12px 12px 0 rgba(0, 0, 0, .45);
+}
+.wmap[open] { animation: pop .18s steps(3); }
+.wmap::backdrop { background: rgba(11, 17, 49, .72); backdrop-filter: blur(3px); }
+.wmap-inner { padding: 22px clamp(16px, 3vw, 34px) 30px; position: relative; }
+.wmap-h h2 { font: 700 clamp(26px, 3.4vw, 36px)/1 var(--pix); color: var(--gold); margin: 0 48px 8px 0; letter-spacing: .03em; }
+.wmap-h p { margin: 0 0 18px; color: #c9cfe6; font-size: 15px; }
+.wmap-keys { font: 500 12px/1.4 var(--mono); color: #a9b1d3; margin-left: 6px; }
+.wmap-close { position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; font: 700 18px/1 var(--mono); color: var(--ink); background: var(--paper); border: 3px solid #000; box-shadow: 3px 3px 0 #000; cursor: pointer; }
+.wmap-board { position: relative; padding: 14px; border: 3px dashed #3a466a; }
+.wmap-path { position: absolute; inset: 0; pointer-events: none; }
+.wmap-path polyline { fill: none; stroke: #e7c25a; stroke-width: 6; stroke-dasharray: 12 12; opacity: .55; }
+.wmap-tiles { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 42px) clamp(18px, 4vw, 64px); }
+/* snake order: row 2 runs right-to-left, like a path through the world */
+.wmap-tiles li:nth-child(1) { grid-area: 1 / 1; } .wmap-tiles li:nth-child(2) { grid-area: 1 / 2; } .wmap-tiles li:nth-child(3) { grid-area: 1 / 3; }
+.wmap-tiles li:nth-child(4) { grid-area: 2 / 3; } .wmap-tiles li:nth-child(5) { grid-area: 2 / 2; } .wmap-tiles li:nth-child(6) { grid-area: 2 / 1; }
+.wmap-tiles li:nth-child(7) { grid-area: 3 / 1; } .wmap-tiles li:nth-child(8) { grid-area: 3 / 2; } .wmap-tiles li:nth-child(9) { grid-area: 3 / 3; }
+.wmap-tile {
+  position: relative; width: 100%; height: 100%;
+  display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto auto; column-gap: 12px; align-items: center;
+  padding: 14px 14px 14px; text-align: left; cursor: pointer;
+  color: var(--paper); background: #202a44;
+  border: 3px solid #56628c; box-shadow: 5px 5px 0 #0b1020;
+  transition: transform .1s steps(2);
+}
+.wmap-tile:hover, .wmap-tile:focus-visible { transform: translate(-2px, -2px); border-color: var(--gold); box-shadow: 7px 7px 0 #0b1020; }
+.wmap-tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wmap-num { grid-column: 1 / 3; font: 700 12px/1 var(--mono); color: #a9b1d3; margin-bottom: 8px; }
+.wmap-ico { grid-row: 2 / 4; width: 56px; height: 52px; display: grid; place-items: center; background: #151c30; border: 2px solid #3a466a; padding: 6px; }
+.wmap-ico svg { width: 100%; height: 100%; display: block; }
+.wmap-name { font: 700 19px/1.1 var(--pix); color: #fff; }
+.wmap-sub { font-size: 13.5px; line-height: 1.3; color: #b9c0dc; margin-top: 3px; }
+.wmap-tile.here { border-color: var(--gold); background: #2a3354; }
+.wmap-here { position: absolute; right: 10px; top: 9px; font: 700 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: var(--gold); padding: 4px 6px; animation: pulse-here 1.4s steps(2) infinite; }
+@keyframes pulse-here { 50% { background: #fff2b0; } }
+
+@media (max-width: 720px) {
+  .wmap { width: 100vw; max-width: 100vw; height: 100svh; max-height: 100svh; margin: 0; border: 0; box-shadow: none; }
+  .wmap-inner { padding: 16px 14px 24px; }
+  .wmap-keys { display: none; }
+  .wmap-board { padding: 10px; }
+  .wmap-tiles { grid-template-columns: 1fr; gap: 14px; }
+  .wmap-tiles li:nth-child(n) { grid-area: auto; }
+  .wmap-tile { grid-template-columns: 48px 1fr; padding: 12px; }
+  .wmap-ico { width: 48px; height: 44px; }
+  .hud-zone-btn { padding: 2px 7px; gap: 5px; }
+}

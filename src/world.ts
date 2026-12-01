@@ -342,6 +342,7 @@ export function initWorld(onOpenProject: (id: string) => void) {
   stage.insertBefore(moon, sun.nextSibling);
 
   let zones: ZoneInfo[] = [];
+  let currentZone = 0;
   let blocks: Block[] = [];
   let maxX = 0;
   let vw = 0;
@@ -453,6 +454,7 @@ export function initWorld(onOpenProject: (id: string) => void) {
     // zone
     let zi = 0;
     zones.forEach((z, i) => { if (heroWorld >= z.start) zi = i; });
+    currentZone = zi;
     const zname = zones[zi]?.title ?? '';
     if (zoneLabel.textContent !== zname) zoneLabel.textContent = zname;
     hudMap.querySelectorAll('button').forEach((btn, i) => btn.classList.toggle('on', i <= zi));
@@ -531,5 +533,9 @@ export function initWorld(onOpenProject: (id: string) => void) {
     return true;
   }
 
-  return { measure, goToZone, goToProject };
+  return {
+    measure, goToZone, goToProject,
+    zones: () => zones.map((z) => ({ id: z.id, title: z.title })),
+    currentZone: () => currentZone,
+  };
 }

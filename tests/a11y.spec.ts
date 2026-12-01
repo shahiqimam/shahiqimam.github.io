@@ -16,3 +16,13 @@ for (const path of pages) {
     expect(summary, summary.join('\n')).toEqual([]);
   });
 }
+
+test('axe: world map open', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'run once');
+  await page.goto('/world/');
+  await page.locator('#map-open').click();
+  await page.waitForTimeout(400);
+  const results = await new AxeBuilder({ page }).include('#world-map').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '')).join(' | ')}`);
+  expect(serious).toEqual([]);
+});

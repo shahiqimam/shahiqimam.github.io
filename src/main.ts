@@ -2,6 +2,7 @@ import './styles.css';
 import { projects } from './content';
 import { esc, statusBadge } from './util';
 import { initWorld } from './world';
+import { initMap } from './map';
 
 const dialog = document.getElementById('project-dialog') as HTMLDialogElement;
 
@@ -38,6 +39,7 @@ dialog.addEventListener('click', (e) => {
 });
 
 const world = initWorld(openProject);
+initMap(world);
 
 // Deep link: /world/#project=<id> scrolls to that project and opens it
 function openFromHash() {

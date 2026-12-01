@@ -22,7 +22,7 @@
     <header class="hud" id="hud">
       <a class="hud-logo" href="/">SI<span aria-hidden="true">_</span><span class="sr-only"> · Shahiq Imam, home</span></a>
       <div class="hud-zone" aria-live="polite">
-        <span class="hud-zone-label" id="zone-label">Boot</span>
+        <button class="hud-zone-btn" id="map-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" title="Open the world map (M)"><span class="map-ico" aria-hidden="true"></span><span class="sr-only">World map. You are in: </span><span class="hud-zone-label" id="zone-label">Boot</span></button>
         <div class="hud-map" id="hud-map" role="navigation" aria-label="Jump to zone"></div>
       </div>
       <div class="hud-actions">
@@ -43,10 +43,12 @@
           <div class="layer layer-mid" id="layer-mid"></div>
           <div class="world" id="world"></div>
           <div class="hero" id="hero" aria-hidden="true"></div>
-          <div class="hint" id="hint"><span class="k">Scroll or use ← → to explore</span><span class="t">Swipe up to explore</span></div>
+          <div class="hint" id="hint"><span class="k">Scroll or use ← → to explore · M for map</span><span class="t">Swipe up to explore</span></div>
         </div>
       </div>
     </main>
+
+    <dialog id="world-map" class="wmap" aria-labelledby="wmap-title"></dialog>
 
     <dialog id="project-dialog" class="pdialog" aria-labelledby="pd-title"></dialog>
 

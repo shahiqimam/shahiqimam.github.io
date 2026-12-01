@@ -12,6 +12,8 @@ Two ways in, one content source:
 | `/world/` | The pixel-art side-scroller ("Explore my world") |
 | `/world/#project=<id>` | Opens the world at a project |
 
+In the world, the **World map** button in the top bar (or the `M` key) opens a map of all zones with fast travel. It is built in `src/map.ts`, with one pixel icon per zone id in `ICONS`; a new zone just needs an icon and a subtitle there.
+
 ## Stack
 
 Vite + TypeScript, no runtime framework. A small Vite plugin in `vite.config.ts` renders the professional pages to static HTML at build time from `src/pro/render.ts`, and also writes `sitemap.xml` and `robots.txt`. The game lives in `world/index.html` + `src/world.ts`.

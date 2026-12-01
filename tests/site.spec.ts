@@ -113,3 +113,37 @@ test.describe('pixel world', () => {
     await expect(page.getByRole('link', { name: 'Professional view' }).first()).toHaveAttribute('href', '/');
   });
 });
+
+test.describe('world map', () => {
+  test('opens from the HUD, marks where you are, and fast-travels', async ({ page }) => {
+    await page.goto('/world/');
+    await page.getByRole('button', { name: /World map/ }).click();
+    const map = page.getByRole('dialog', { name: 'World map' });
+    await expect(map).toBeVisible();
+    const tiles = map.locator('.wmap-tile');
+    await expect(tiles).toHaveCount(9);
+    await expect(map.locator('[aria-current="location"]')).toContainText('Boot');
+    await map.getByRole('button', { name: /Summit/ }).click();
+    await expect(map).toBeHidden();
+    await expect(page.locator('#zone-label')).toHaveText('Summit', { timeout: 6000 });
+  });
+
+  test('works from the keyboard: M opens, arrows move, Enter travels, Esc closes', async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'keyboard test');
+    await page.goto('/world/');
+    await page.keyboard.press('m');
+    const map = page.getByRole('dialog', { name: 'World map' });
+    await expect(map).toBeVisible();
+    await expect(map.locator('.wmap-tile').first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(map.locator('.wmap-tile').nth(2)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#zone-label')).toHaveText('Experience', { timeout: 6000 });
+    await page.keyboard.press('m');
+    await expect(map).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(map).toBeHidden();
+    await expect(page.locator('#map-open')).toBeFocused();
+  });
+});
