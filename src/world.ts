@@ -22,7 +22,7 @@ function bootZone() {
       <ul class="boot-focus">${profile.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
       <p class="boot-stack">${profile.stackLine.map(esc).join(' · ')}</p>
       <p class="boot-cta"><span class="blink">▶</span> Scroll to start
-        <span class="boot-or">or <a href="#quick" data-mode="quick">open the 30-second résumé</a></span></p>
+        <span class="boot-or">or <a href="/">switch to the professional view</a></span></p>
     </div>
     <div class="tree-cluster" aria-hidden="true">${treeSvg()}${treeSvg()}</div>
   </section>`;
@@ -213,7 +213,7 @@ function contactZone() {
         <a class="btn" href="${profile.github}" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="${profile.resume}" download>Résumé PDF</a>
       </div>
-      <p class="replay"><button type="button" class="linkish" id="replay">↺ Play again</button> · <a href="#quick" data-mode="quick">Quick view</a></p>
+      <p class="replay"><button type="button" class="linkish" id="replay">↺ Play again</button> · <a href="/">Professional view</a></p>
     </article>
   </section>`;
 }
@@ -482,12 +482,19 @@ export function initWorld(onOpenProject: (id: string) => void) {
     rt = window.setTimeout(measure, 120);
   });
 
+  // Arrow keys: presses accumulate into one target, so repeated taps keep travelling
+  // instead of each smooth scroll cancelling the previous one.
+  let keyTarget: number | null = null;
+  let keyTimer = 0;
   window.addEventListener('keydown', (e) => {
-    if (document.body.classList.contains('mode-quick')) return;
-    if ((e.target as HTMLElement).closest('dialog, input, textarea')) return;
-    const step = Math.round(window.innerWidth * 0.55);
-    if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: step, behavior: 'smooth' }); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); window.scrollBy({ top: -step, behavior: 'smooth' }); }
+    if ((e.target as HTMLElement).closest('dialog, input, textarea, select')) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const step = Math.round(window.innerWidth * 0.55) * (e.key === 'ArrowRight' ? 1 : -1);
+    keyTarget = Math.min(maxX, Math.max(0, (keyTarget ?? window.scrollY) + step));
+    window.scrollTo({ top: keyTarget, behavior: reduced.matches ? 'auto' : 'smooth' });
+    clearTimeout(keyTimer);
+    keyTimer = window.setTimeout(() => { keyTarget = null; }, 700);
   });
 
   // Focusing a link/button off-screen should bring it into view in world space
@@ -515,5 +522,14 @@ export function initWorld(onOpenProject: (id: string) => void) {
   document.fonts?.ready.then(measure);
   measure();
 
-  return { measure, goToZone };
+  /** Scroll the world so a project's building/tower/kiosk is in view. */
+  function goToProject(id: string) {
+    const el = world.querySelector<HTMLElement>(`[data-project="${CSS.escape(id)}"]`);
+    if (!el) return false;
+    const wx = el.getBoundingClientRect().left + x;
+    window.scrollTo({ top: Math.min(maxX, Math.max(0, wx - heroX - 120)), behavior: 'auto' });
+    return true;
+  }
+
+  return { measure, goToZone, goToProject };
 }

@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "deploy": "bash scripts/deploy.sh"
+    "preview": "vite preview --port 4173 --strictPort",
+    "deploy": "bash scripts/deploy.sh",
+    "test": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "typescript": "^5.9.3",
     "vite": "^6.4.6"
   }

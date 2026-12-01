@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Shahiq Imam · Full-Stack Developer</title>
-    <meta name="description" content="Shahiq Imam: full-stack software developer (TypeScript, React, Next.js, NestJS, PostgreSQL, Docker) focused on cyber security and DevOps. Play through the interactive résumé or open the quick view." />
-    <meta property="og:title" content="Shahiq Imam · Full-Stack Developer" />
+    <title>Explore my world · Shahiq Imam</title>
+    <meta name="description" content="A pixel-art side-scroller through Shahiq Imam's experience, skills and projects: full-stack, cybersecurity & GRC, and DevOps." />
+    <meta property="og:title" content="Explore my world · Shahiq Imam" />
+    <meta property="og:image" content="https://shahiqimam.github.io/og.png" />
+    <link rel="canonical" href="https://shahiqimam.github.io/world/" />
     <meta property="og:description" content="An interactive, scroll-through résumé: full-stack, cyber security & DevOps." />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#1b1b2f" />
@@ -15,17 +17,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <a class="skip" href="#quick" data-mode="quick">Skip to quick résumé</a>
+    <a class="skip" href="/">Skip to the professional view</a>
 
     <header class="hud" id="hud">
-      <a class="hud-logo" href="#" data-mode="world" aria-label="Shahiq Imam, back to start">SI<span>_</span></a>
+      <a class="hud-logo" href="/">SI<span aria-hidden="true">_</span><span class="sr-only"> · Shahiq Imam, home</span></a>
       <div class="hud-zone" aria-live="polite">
         <span class="hud-zone-label" id="zone-label">Boot</span>
         <div class="hud-map" id="hud-map" role="navigation" aria-label="Jump to zone"></div>
       </div>
       <div class="hud-actions">
         <span class="hud-coins" id="coins" title="Skills collected">◆ <b id="coin-count">0</b>/<span id="coin-total">0</span></span>
-        <button class="btn btn-quick" id="mode-toggle" type="button">Quick view</button>
+        <a class="btn btn-quick" href="/"><span class="lg">Professional view</span><span class="sm">Portfolio</span></a>
         <a class="btn btn-ghost hud-resume" href="/Shahiq-Imam-Resume.pdf" download>Résumé ↓</a>
       </div>
     </header>
@@ -45,8 +47,6 @@
         </div>
       </div>
     </main>
-
-    <section id="quick" class="quick" hidden></section>
 
     <dialog id="project-dialog" class="pdialog" aria-labelledby="pd-title"></dialog>
 

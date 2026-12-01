@@ -2,7 +2,11 @@
 
 export const profile = {
   name: 'Shahiq Imam',
-  title: 'Full-Stack Software Developer',
+  title: 'Full-Stack Engineer',
+  headline: 'Full-Stack Engineer · Cybersecurity & GRC',
+  valueProp:
+    'I build secure, multi-tenant web systems with TypeScript, NestJS and PostgreSQL, and I am specialising in cybersecurity and governance, risk & compliance (GRC).',
+  site: 'https://shahiqimam.github.io',
   focus: ['Full-stack', 'Cyber security', 'DevOps'],
   stackLine: ['TypeScript', 'React', 'Next.js', 'NestJS', 'PostgreSQL', 'Docker'],
   location: 'Islamabad, Pakistan',
@@ -17,7 +21,7 @@ export const profile = {
     { k: 'Base', v: 'Islamabad, Pakistan' },
     { k: 'Now', v: 'Full Stack Engineer @ Multi Vision World' },
     { k: 'Founder', v: 'ASVEX, automation & software studio' },
-    { k: 'Studying', v: 'CompTIA Security+ · Cyber Security specialization' },
+    { k: 'Studying', v: 'BSc Software Engineering (UoPeople) · CompTIA Security+ SY0-801' },
   ],
 };
 
@@ -115,6 +119,8 @@ export type Project = {
   /** true when the image is a design mockup, not a capture of the running app */
   mockup?: boolean;
   note?: string;
+  /** Case-study sections for the project page. `html` is authored in this repo (trusted). */
+  caseStudy?: { heading: string; html: string }[];
   color: string;
 };
 
@@ -291,7 +297,7 @@ export const projects: Project[] = [
 export const pipelineStages = ['Commit', 'Lint', 'Test', 'Scan', 'Build', 'Stage', 'Approve', 'Deploy'];
 
 export const credentials = {
-  inProgress: ['CompTIA Security+', 'Cyber Security Specialization'],
+  inProgress: ['CompTIA Security+ (SY0-801)', 'Cyber Security Specialization'],
   earned: [
     'IBM AI Engineering Professional Certificate',
     'Machine Learning Specialization',
@@ -301,7 +307,39 @@ export const credentials = {
   training: ['CS50x', 'Full Stack Open', 'React', 'Next.js', 'Linux', 'Docker', 'Jenkins', 'Networking', 'Cybersecurity', 'Azure Fundamentals'],
 };
 
-export const education = [
-  { school: 'University of Essex', detail: 'Management & Business Sciences (undergraduate studies)' },
-  { school: 'SuperNova College, Islamabad', detail: 'Cambridge International A Levels & IGCSEs' },
+export type Education = { school: string; detail: string; when?: string; status: 'In progress' | 'Not completed' | 'Completed' };
+
+export const education: Education[] = [
+  { school: 'University of the People', detail: "Bachelor's degree, Software Engineering", when: 'Started Nov 2026', status: 'In progress' },
+  { school: 'University of Essex', detail: 'Management & Business Sciences (undergraduate studies)', status: 'Not completed' },
+  { school: 'SuperNova College, Islamabad', detail: 'Cambridge International A Levels & IGCSEs', status: 'Completed' },
 ];
+
+/** Certifications and courses, kept separate by type so nothing in progress reads as earned. */
+export const certifications = {
+  inProgress: [
+    { name: 'CompTIA Security+', detail: 'Exam SY0-801 · planned for January 2027' },
+    { name: 'Cyber Security Specialization', detail: 'Online specialization · in progress' },
+  ],
+  courseCertificates: credentials.earned,
+  selfStudy: credentials.training,
+};
+
+/** Projects shown first and given full case-study pages. */
+export const featuredIds = ['complai', 'authforge', 'metropulse', 'sentinelview', 'releaseboard'];
+
+export const domainLabel: Record<Project['zone'], string> = {
+  build: 'Full-stack',
+  client: 'Client work',
+  security: 'Security & GRC',
+  devops: 'DevOps',
+};
+
+export const classificationOf = (p: Project) =>
+  p.id === 'complai' ? 'Commercial · employer' : p.id === 'asvex' ? 'Commercial · own company' : 'Personal project';
+
+export const statusLabel: Record<ProjectStatus, string> = {
+  public: 'Public code',
+  private: 'Private code',
+  wip: 'In progress',
+};
