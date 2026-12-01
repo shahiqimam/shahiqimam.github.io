@@ -3,6 +3,7 @@ import {
 } from './content';
 import { heroSprite, cloudSvg, treeSvg, flagSvg, shieldSvg, trophySvg } from './sprite';
 import { esc, statusBadge } from './util';
+import { backdrop } from './scenery';
 
 // ───────────────────────── markup ─────────────────────────
 
@@ -331,6 +332,8 @@ export function initWorld(onOpenProject: (id: string) => void) {
     bootZone() + aboutZone() + experienceZone() + skillsZone() + buildZone() +
     securityZone() + devopsZone() + trainingZone() + contactZone() +
     '<div class="ground" aria-hidden="true"></div>';
+  // themed backdrop behind each zone's content
+  world.querySelectorAll<HTMLElement>('.zone').forEach((z) => z.insertAdjacentHTML('afterbegin', backdrop(z.dataset.zone ?? '')));
   hero.innerHTML = `<div class="hero-sprite">${heroSprite()}</div><div class="hero-shadow"></div>`;
 
   // stars
